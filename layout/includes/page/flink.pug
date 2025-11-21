@@ -1,0 +1,82 @@
+#article-container.container
+  .flink
+    //- 1. 友链列表容器 (永远在最上方)
+    //- 即使是 JS 加载的数据，也会填充到这个容器里，保证位置正确
+    .flink-list-container
+      //- 优先尝试直接渲染本地数据 (服务端渲染，速度快，SEO好)
+      if !page.flink_url && !page.random && site.data.link
+        each i in site.data.link
+          if i.class_name
+            h2(id=i.class_name.replace(/[\p{P}\p{S}]/gu, "-"))
+              a.headerlink(href=`#${i.class_name.replace(/[\p{P}\p{S}]/gu, "-")}` title=i.class_name)
+              = i.class_name
+          if i.class_desc
+            .flink-desc= i.class_desc
+          
+          .flink-list
+            each j in i.link_list
+              .flink-list-item
+                a(href=j.link title=j.name target="_blank")
+                  .flink-item-icon
+                    img.no-lightbox(src=j.avatar onerror=`this.onerror=null;this.src='${url_for(theme.error_img.flink)}'` alt=j.name)
+                  .flink-item-info
+                    .flink-item-name= j.name
+                    .flink-item-desc(title=j.descr)= j.descr
+
+    //- 2. Markdown 内容 (本站信息、规则等) - 永远在友链列表下方
+    .flink-content
+      != page.content
+
+    //- 3. 只有在需要动态加载 (远程 JSON 或 随机排序) 时才执行 JS
+    if page.flink_url || page.random
+      - const linkData = page.flink_url ? false : site.data.link || false
+      script.
+        (() => {
+          const container = document.querySelector('.flink-list-container')
+          const replaceSymbol = (str) => str.replace(/[\p{P}\p{S}]/gu, "-")
+
+          const renderLinks = (data) => {
+            let result = ""
+            for(let i = 0; i < data.length; i++){
+              const item = data[i]
+              const className = item.class_name ? `<h2 id="${replaceSymbol(item.class_name)}"><a href="#${replaceSymbol(item.class_name)}" class="headerlink" title="${item.class_name}"></a>${item.class_name}</h2>` : ""
+              const classDesc = item.class_desc ? `<div class="flink-desc">${item.class_desc}</div>` : ""
+
+              let listResult = ""
+              const lists = item.link_list
+              // 如果开启随机排序
+              if (!{Boolean(page.random)}) {
+                lists.sort(() => Math.random() - 0.5)
+              }
+
+              for(let j = 0; j < lists.length; j++){
+                const link = lists[j]
+                listResult += `
+                  <div class="flink-list-item">
+                    <a href="${link.link}" title="${link.name}" target="_blank">
+                      <div class="flink-item-icon">
+                        <img class="no-lightbox" src="${link.avatar}" onerror='this.onerror=null;this.src="!{url_for(theme.error_img.flink)}"' alt="${link.name}" />
+                      </div>
+                      <div class="flink-item-info">
+                        <div class="flink-item-name">${link.name}</div>
+                        <div class="flink-item-desc" title="${link.descr}">${link.descr}</div>
+                      </div>
+                    </a>
+                  </div>`
+              }
+              result += `${className}${classDesc}<div class="flink-list">${listResult}</div>`
+            }
+            container.innerHTML = result
+            window.lazyLoadInstance && window.lazyLoadInstance.update()
+          }
+
+          const linkData = !{JSON.stringify(linkData)}
+          if (!{Boolean(page.flink_url)}) {
+            fetch("!{url_for(page.flink_url)}")
+              .then(response => response.json())
+              .then(renderLinks)
+          } else if (linkData) {
+            // 如果是随机排序，覆盖掉原本的服务端渲染内容
+            renderLinks(linkData)
+          }
+        })()

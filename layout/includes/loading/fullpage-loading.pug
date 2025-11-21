@@ -1,0 +1,325 @@
+#loading-box(style="background: #1a2a3a;")
+  //- 1. 背景纹理层 (解决单调的关键)
+  .bg-noise
+  .bg-grid
+  
+  //- 2. 四角装饰：无意识的荆棘与管线 (复杂美观元素)
+  .corner-decor.top-left
+    svg(viewBox="0 0 200 200")
+      path.vine(d="M0,0 Q50,10 90,60 T150,150 M20,0 Q60,40 80,120" fill="none")
+      circle(cx="150" cy="150" r="3" fill="#FDE047")
+      path.thorn(d="M90,60 L100,50 L95,70 Z" fill="#664E88")
+  
+  .corner-decor.top-right
+    svg(viewBox="0 0 200 200")
+      path.vine(d="M200,0 Q150,10 110,60 T50,150 M180,0 Q140,40 120,120" fill="none")
+      circle(cx="50" cy="150" r="3" fill="#FDE047")
+      path.thorn(d="M110,60 L100,50 L105,70 Z" fill="#664E88")
+
+  .corner-decor.bottom-left
+    svg(viewBox="0 0 200 200")
+      path.vine(d="M0,200 Q50,190 90,140 T150,50 M20,200 Q60,160 80,80" fill="none")
+      circle(cx="150" cy="50" r="3" fill="#FDE047")
+      path.thorn(d="M90,140 L100,150 L95,130 Z" fill="#664E88")
+
+  .corner-decor.bottom-right
+    svg(viewBox="0 0 200 200")
+      path.vine(d="M200,200 Q150,190 110,140 T50,50 M180,200 Q140,160 120,80" fill="none")
+      circle(cx="50" cy="50" r="3" fill="#FDE047")
+      path.thorn(d="M110,140 L100,150 L105,130 Z" fill="#664E88")
+
+  //- 3. 动态装饰层
+  .loading-bg
+    .koishi-bg-decoration
+      //- 随机花瓣
+      - for (var i = 0; i < 8; i++)
+        .petal(style=`--delay:${Math.random() * 5}s; --left:${Math.random() * 100}%`)
+      //- 新增：随机爱心
+      - for (var j = 0; j < 6; j++)
+        .floating-heart(style=`--delay:${Math.random() * 4}s; --left:${Math.random() * 100}%`)
+      .ecg-line
+
+  //- 4. 核心动画层 (保持不变)
+  .spinner-box
+    .koishi-eye-wrapper
+      svg.koishi-svg(viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg")
+        defs
+          filter#glow
+            feGaussianBlur(stdDeviation="3" result="coloredBlur")
+            feMerge
+              feMergeNode(in="coloredBlur")
+              feMergeNode(in="SourceGraphic")
+        
+        g.cords.cord-1(style="transform-origin: 100px 100px")
+          path(d="M 100, 20 A 80,80 0 0,1 180,100")
+          path(d="M 100, 180 A 80,80 0 0,1 20,100")
+        
+        g.cords.cord-2(style="transform-origin: 100px 100px")
+          ellipse(cx="100" cy="100" rx="90" ry="60" transform="rotate(45 100 100)" stroke-dasharray="50, 30")
+
+        g(transform="translate(100, 100)")
+          circle.eye-ball(r="50")
+          ellipse.eye-reflection(cx="-15" cy="-15" rx="10" ry="5" transform="rotate(-45)")
+          path.eye-lid(d="M -35,0 Q 0,15 35,0")
+
+        g.cords.cord-3(style="transform-origin: 100px 100px")
+          circle(cx="100" cy="100" r="65" stroke-dasharray="10, 60" stroke-width="3")
+
+    .loading-word
+      span.glitch-text(data-text="Subconscious...") Subconscious...
+
+style.
+  /* --- 基础设置 --- */
+  #loading-box {
+    position: fixed !important;
+    z-index: 99999 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #1a2a3a !important; /* 深青色底 */
+    color: #fff;
+    overflow: hidden;
+  }
+
+  #loading-box.loaded {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.6s ease, visibility 0.6s;
+  }
+
+  /* --- 新增：背景纹理 (Grid & Noise) --- */
+  .bg-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* 菱形网格纹理 */
+    background-image: 
+      linear-gradient(45deg, rgba(102, 78, 136, 0.1) 25%, transparent 25%, transparent 75%, rgba(102, 78, 136, 0.1) 75%, rgba(102, 78, 136, 0.1)),
+      linear-gradient(45deg, rgba(102, 78, 136, 0.1) 25%, transparent 25%, transparent 75%, rgba(102, 78, 136, 0.1) 75%, rgba(102, 78, 136, 0.1));
+    background-size: 60px 60px;
+    background-position: 0 0, 30px 30px;
+    z-index: 1;
+    opacity: 0.5;
+  }
+
+  .bg-noise {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* 模拟噪点 */
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* --- 新增：四角装饰 (荆棘管线) --- */
+  .corner-decor {
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.6;
+    filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.2));
+  }
+  .top-left { top: 0; left: 0; }
+  .top-right { top: 0; right: 0; }
+  .bottom-left { bottom: 0; left: 0; }
+  .bottom-right { bottom: 0; right: 0; }
+
+  /* 管线动画 */
+  .vine {
+    stroke: #FDE047; /* 恋恋的黄色 */
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 300;
+    stroke-dashoffset: 300;
+    animation: drawVine 3s ease-out forwards, swayVine 5s ease-in-out infinite alternate;
+  }
+  /* 荆棘刺 */
+  .thorn {
+    fill: #664E88; /* 恋恋的紫色 */
+    opacity: 0;
+    animation: thornFadeIn 1s ease-out 2s forwards;
+  }
+
+  /* --- 动态装饰 --- */
+  .loading-bg, .koishi-bg-decoration {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+
+  .petal {
+    position: absolute;
+    top: -10%;
+    left: var(--left);
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 183, 197, 0.6);
+    box-shadow: 0 0 5px rgba(255, 183, 197, 0.4);
+    border-radius: 150% 0 150% 0;
+    animation: fall 9s linear infinite;
+    animation-delay: var(--delay);
+  }
+
+  /* 新增：空心爱心 */
+  .floating-heart {
+    position: absolute;
+    top: 100%;
+    left: var(--left);
+    width: 15px;
+    height: 15px;
+    background: transparent;
+    border: 2px solid rgba(255, 105, 180, 0.4);
+    transform: rotate(45deg);
+    animation: floatUp 12s linear infinite;
+    animation-delay: var(--delay);
+  }
+  .floating-heart::before, .floating-heart::after {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid rgba(255, 105, 180, 0.4);
+    border-bottom: none;
+    border-right: none;
+  }
+  .floating-heart::before { top: -9px; left: -2px; border: inherit; border-bottom: none; border-right: none;}
+  .floating-heart::after { left: -9px; top: -2px; border: inherit; border-bottom: none; border-right: none;}
+
+  .ecg-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(84, 220, 190, 0.3) 50%, transparent 100%);
+    box-shadow: 0 0 15px rgba(84, 220, 190, 0.2);
+    z-index: 4;
+  }
+
+  /* --- 核心 SVG (保持原样) --- */
+  .spinner-box {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .koishi-eye-wrapper {
+    width: 180px;
+    height: 180px;
+    position: relative;
+    animation: floatBody 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(100, 100, 255, 0.25));
+  }
+
+  .koishi-svg { width: 100%; height: 100%; overflow: visible; }
+  .eye-ball { fill: #664E88; animation: pulseEye 3s ease-in-out infinite; }
+  .eye-lid { fill: none; stroke: #2e2142; stroke-width: 3; opacity: 0.6; stroke-linecap: round; }
+  .eye-reflection { fill: rgba(255,255,255,0.3); }
+  .cords { fill: none; stroke: #FDE047; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(253, 224, 71, 0.5)); }
+
+  .cord-1 { animation: spin 10s linear infinite; }
+  .cord-2 { animation: spin 15s linear infinite reverse; stroke: #fbbf24; }
+  .cord-3 { animation: spin 7s linear infinite; stroke-width: 3; opacity: 0.8; }
+
+  /* --- 文字 --- */
+  .loading-word {
+    margin-top: 35px;
+    font-family: 'Courier New', monospace;
+    color: #A0E9D6;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 1.1rem;
+    position: relative;
+    text-shadow: 0 0 8px rgba(160, 233, 214, 0.5);
+  }
+
+  .glitch-text { position: relative; display: inline-block; }
+  .glitch-text::before, .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent !important;
+    opacity: 0.8;
+  }
+  .glitch-text::before { left: 2px; text-shadow: -1px 0 #ff00ff; clip-path: inset(44% 0 61% 0); animation: glitch-anim 4s infinite linear alternate-reverse; }
+  .glitch-text::after { left: -2px; text-shadow: -1px 0 #00ffff; clip-path: inset(14% 0 70% 0); animation: glitch-anim 4s infinite linear alternate-reverse; }
+
+  /* --- Keyframes --- */
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+  @keyframes floatUp { to { transform: translateY(-110vh) rotate(45deg); opacity: 0; } }
+  @keyframes floatBody { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+  @keyframes pulseEye { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.96); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes drawVine { to { stroke-dashoffset: 0; } }
+  @keyframes swayVine { from { transform: rotate(0deg); } to { transform: rotate(2deg) scale(1.02); } }
+  @keyframes thornFadeIn { to { opacity: 1; } }
+  @keyframes glitch-anim {
+    0% { clip-path: inset(80% 0 2% 0); }
+    20% { clip-path: inset(10% 0 80% 0); }
+    40% { clip-path: inset(40% 0 10% 0); }
+    60% { clip-path: inset(80% 0 5% 0); }
+    80% { clip-path: inset(10% 0 60% 0); }
+    100% { clip-path: inset(30% 0 30% 0); }
+  }
+
+script.
+  (() => {
+    const getLoadingBox = () => document.getElementById('loading-box')
+    const $body = document.body
+    
+    const preloader = {
+      endLoading: () => {
+        const $loadingBox = getLoadingBox()
+        if (!$loadingBox || $loadingBox.classList.contains('loaded')) return
+        $body.style.overflow = ''
+        $loadingBox.classList.add('loaded')
+        const bodyWrap = document.getElementById('body-wrap')
+        if (bodyWrap) bodyWrap.classList.add('koishi-entered')
+      },
+      
+      initLoading: () => {
+        const $loadingBox = getLoadingBox()
+        if (!$loadingBox) return
+        $body.style.overflow = 'hidden'
+        $loadingBox.classList.remove('loaded')
+        const bodyWrap = document.getElementById('body-wrap')
+        if (bodyWrap) bodyWrap.classList.remove('koishi-entered')
+      }
+    }
+
+    preloader.initLoading()
+
+    if (document.readyState === 'complete') {
+      setTimeout(preloader.endLoading, 800)
+    } else {
+      window.addEventListener('load', preloader.endLoading)
+      setTimeout(preloader.endLoading, 5000) 
+    }
+
+    if (!{theme.pjax && theme.pjax.enable}) {
+      btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+      btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+    }
+  })()

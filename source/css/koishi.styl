@@ -1,0 +1,239 @@
+/* =================================================================
+   Koishi Komeiji Theme Variables & Global Styles
+   Theme: Subconscious, Roses, Transparency, Green/Pink/Yellow
+   ================================================================= */
+
+:root
+  --koishi-green: #6db33f
+  --koishi-light-green: #a5d6a7
+  --koishi-yellow: #fff176
+  --koishi-pink: #ff80ab
+  --koishi-dark: #37474f
+  --koishi-bg: #f0f4c3
+  --glass-bg: rgba(255, 255, 255, 0.75)
+  --glass-border: rgba(255, 255, 255, 0.6)
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1)
+
+/* 1. 全局背景与字体 */
+body
+  background-color: var(--koishi-bg)
+  background-image: radial-gradient(circle at 10% 20%, rgba(255, 128, 171, 0.1) 0%, transparent 20%), radial-gradient(circle at 90% 80%, rgba(109, 179, 63, 0.15) 0%, transparent 25%), url("") /* 建议替换为具体的纹理图片 */
+  background-attachment: fixed
+  background-size: cover, cover, 200px 200px
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Microsoft YaHei', sans-serif /* 稍微手写一点的字体更符合恋恋 */
+
+/* 2. 玻璃拟态卡片 (Glassmorphism) */
+#aside-content .card-widget,
+#recent-posts .recent-post-item,
+#page-header,
+.layout > div:first-child:not(.nc)
+  background: var(--glass-bg)
+  backdrop-filter: blur(12px)
+  -webkit-backdrop-filter: blur(12px)
+  border: 1px solid var(--glass-border)
+  box-shadow: var(--glass-shadow)
+  border-radius: 16px !important
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease, border-color 0.4s ease
+
+/* 3. 导航栏优化 */
+#page-header
+  &.nav-fixed #nav
+    background: rgba(255, 255, 255, 0.85)
+    backdrop-filter: blur(10px)
+    border-bottom: 1px solid rgba(255, 128, 171, 0.3)
+
+#nav #site-name
+  color: var(--koishi-green)
+  text-shadow: 2px 2px 0px var(--koishi-yellow)
+
+/* =================================================================
+   Rich Animations (丰富的动画库)
+   ================================================================= */
+
+/* 动画1: 潜意识浮动 (Subconscious Float) - 用于卡片悬停 */
+@keyframes float-up
+  0%
+    transform: translateY(0) scale(1)
+  50%
+    transform: translateY(-6px) scale(1.01)
+  100%
+    transform: translateY(-6px) scale(1.01)
+
+/* 动画2: 心跳 (Heartbeat) - 用于Logo或重要按钮 */
+@keyframes koishi-heartbeat
+  0%
+    transform: scale(1)
+  14%
+    transform: scale(1.1)
+  28%
+    transform: scale(1)
+  42%
+    transform: scale(1.1)
+  70%
+    transform: scale(1)
+
+/* 动画3: 故障文字 (Glitch) - 用于标题 */
+@keyframes glitch-anim
+  0%
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%)
+    transform: translate(0)
+  20%
+    clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 90%)
+    transform: translate(-2px, 2px)
+  40%
+    clip-path: polygon(0 0, 100% 10%, 100% 90%, 0 100%)
+    transform: translate(2px, -2px)
+  60%
+    clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%)
+    transform: translate(-1px, 1px)
+  80%
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%)
+    transform: translate(0)
+  100%
+    transform: translate(0)
+
+/* 动画4: 边框流光 (Border Flow) - 用于文章卡片 */
+@keyframes border-flow
+  0%
+    border-color: var(--koishi-green)
+  33%
+    border-color: var(--koishi-yellow)
+  66%
+    border-color: var(--koishi-pink)
+  100%
+    border-color: var(--koishi-green)
+
+/* 动画5: 页面元素入场 (Staggered Entrance) */
+@keyframes slide-in-bottom
+  0%
+    opacity: 0
+    transform: translateY(40px) filter(blur(5px))
+  100%
+    opacity: 1
+    transform: translateY(0) filter(blur(0))
+
+/* =================================================================
+   Application of Styles & Animations
+   ================================================================= */
+
+/* 应用悬停特效 */
+#recent-posts .recent-post-item:hover
+  animation: float-up 0.4s forwards, border-flow 2s linear infinite
+  box-shadow: 0 15px 35px rgba(109, 179, 63, 0.2)
+
+/* 文章标题特效 */
+#recent-posts .recent-post-item .article-title:hover
+  color: var(--koishi-pink)
+  animation: glitch-anim 0.5s ease infinite
+
+/* 侧边栏头像动画 */
+#aside-content .avatar-img img
+  border: 3px solid var(--koishi-green)
+  animation: koishi-heartbeat 3s infinite
+
+/* 页码按钮 */
+#pagination .page-number.current
+  background: var(--koishi-green)
+  border-radius: 50%
+  box-shadow: 0 0 10px var(--koishi-green)
+
+/* 标签云 */
+.card-tag-cloud a
+  color: var(--koishi-dark) !important
+  background: rgba(255, 255, 255, 0.5)
+  border: 1px solid var(--koishi-green)
+  border-radius: 20px
+  padding: 4px 10px
+  transition: all 0.3s
+
+.card-tag-cloud a:hover
+  background: var(--koishi-pink) !important
+  color: white !important
+  transform: scale(1.1) rotate(5deg)
+
+/* 页面加载后的入场动画 */
+.koishi-entered #recent-posts .recent-post-item,
+.koishi-entered #aside-content .card-widget
+  animation: slide-in-bottom 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both
+
+/* 为每个元素添加延迟，制造错落感 */
+for num in 1..10
+  .koishi-entered #recent-posts .recent-post-item:nth-child({num})
+    animation-delay: (num * 0.15)s
+  .koishi-entered #aside-content .card-widget:nth-child({num})
+    animation-delay: (0.5 + num * 0.1)s
+
+/* 加载动画 CSS (Loading Screen) */
+#loading-box
+  position: fixed
+  z-index: 10000
+  display: flex
+  align-items: center
+  justify-content: center
+  width: 100%
+  height: 100vh
+  background: #fff
+  transition: opacity 0.5s, visibility 0.5s
+
+  &.loaded
+    opacity: 0
+    visibility: hidden
+
+  .third-eye
+    width: 80px
+    height: 80px
+    background: var(--koishi-pink)
+    border-radius: 50%
+    position: relative
+    box-shadow: 0 0 20px var(--koishi-pink)
+    animation: koishi-heartbeat 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1)
+    display: flex
+    align-items: center
+    justify-content: center
+
+  .pupil
+    width: 30px
+    height: 30px
+    background: #6a1b9a
+    border-radius: 50%
+
+  .eye-cords
+    position: absolute
+    width: 120px
+    height: 120px
+    border: 2px solid var(--koishi-green)
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%
+    animation: spin 4s linear infinite
+    top: -20px
+    left: -20px
+
+  .loading-word
+    position: absolute
+    bottom: 20%
+    font-weight: bold
+    color: var(--koishi-dark)
+    font-size: 1.2em
+    letter-spacing: 2px
+
+@keyframes spin
+  0%
+    transform: rotate(0deg)
+  100%
+    transform: rotate(360deg)
+
+/* 滚动条美化 */
+::-webkit-scrollbar
+  width: 8px
+  height: 8px
+
+::-webkit-scrollbar-thumb
+  background: linear-gradient(180deg, var(--koishi-green), var(--koishi-yellow))
+  border-radius: 4px
+
+::-webkit-scrollbar-track
+  background: rgba(255, 255, 255, 0.5)
+
+/* 移动端适配 */
+@media screen and (max-width: 768px)
+  #page-header
+    background-position: center 20% !important
